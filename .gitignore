@@ -226,3 +226,6 @@ __marimo__/
 # Home Assistant
 homeassistant/
 config/
+
+# Local worktrees
+.worktrees/

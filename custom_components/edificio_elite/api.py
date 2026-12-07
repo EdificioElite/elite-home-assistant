@@ -14,6 +14,10 @@ from .const import API_BASE_URL
 _LOGGER = logging.getLogger(__name__)
 
 
+class EliteAuthError(Exception):
+    """Raised when the API rejects the stored credentials."""
+
+
 class EliteApiClient:
     """Authenticated client shared by all coordinators of one config entry."""
 
@@ -52,7 +56,7 @@ class EliteApiClient:
                     _LOGGER.error(
                         "Login rejected (status %s): %s", resp.status, text
                     )
-                    raise UpdateFailed(
+                    raise EliteAuthError(
                         f"Login failed with status {resp.status}: {text}"
                     )
                 if resp.status != 200:
@@ -67,7 +71,7 @@ class EliteApiClient:
                     )
                 data = await resp.json()
                 self._token = data["token"]
-        except UpdateFailed:
+        except (UpdateFailed, EliteAuthError):
             raise
         except (ClientError, TimeoutError):
             raise
@@ -86,7 +90,8 @@ class EliteApiClient:
         """Perform an authenticated GET.
 
         Raises:
-            UpdateFailed: On HTTP or authentication errors.
+            EliteAuthError: When the credentials are rejected.
+            UpdateFailed: On other HTTP errors.
             aiohttp.ClientError: Transport errors propagate so coordinators
                 can keep previous data.
         """
@@ -102,7 +107,7 @@ class EliteApiClient:
         ) as resp:
             if resp.status == 401:
                 if retried:
-                    raise UpdateFailed("Authentication failed after re-login")
+                    raise EliteAuthError("Authentication failed after re-login")
                 self._token = None
                 await self._ensure_login()
                 return await self._async_get(path, retried=True)

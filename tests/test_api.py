@@ -48,15 +48,28 @@ async def test_login_success(mock_hass, mock_api_session):
 
 
 async def test_login_failure_raises(mock_hass, mock_api_session):
-    """A rejected login raises UpdateFailed."""
-    from custom_components.edificio_elite.api import EliteApiClient
+    """A rejected login raises EliteAuthError."""
+    from custom_components.edificio_elite.api import EliteApiClient, EliteAuthError
 
     mock_session = MagicMock()
     mock_session.post.return_value = MockResponse(401, None, "bad credentials")
     mock_api_session.return_value = mock_session
 
     client = EliteApiClient(mock_hass, email="test@example.com", password="wrong")
-    with pytest.raises(UpdateFailed):
+    with pytest.raises(EliteAuthError):
+        await client.async_login()
+
+
+async def test_login_forbidden_raises_auth_error(mock_hass, mock_api_session):
+    """A 403 login also means the credentials are no longer valid."""
+    from custom_components.edificio_elite.api import EliteApiClient, EliteAuthError
+
+    mock_session = MagicMock()
+    mock_session.post.return_value = MockResponse(403, None, "forbidden")
+    mock_api_session.return_value = mock_session
+
+    client = EliteApiClient(mock_hass, email="test@example.com", password="pass")
+    with pytest.raises(EliteAuthError):
         await client.async_login()
 
 
@@ -101,8 +114,8 @@ async def test_get_401_relogins_and_retries(mock_hass, mock_api_session):
 
 
 async def test_get_401_after_retry_raises(mock_hass, mock_api_session):
-    """A second 401 is not retried again."""
-    from custom_components.edificio_elite.api import EliteApiClient
+    """A second 401 means reauthentication is required."""
+    from custom_components.edificio_elite.api import EliteApiClient, EliteAuthError
 
     mock_session = MagicMock()
     mock_session.post.return_value = MockResponse(200, {"token": "new-token"})
@@ -112,7 +125,7 @@ async def test_get_401_after_retry_raises(mock_hass, mock_api_session):
     client = EliteApiClient(mock_hass, email="test@example.com", password="pass")
     client._token = "expired"
 
-    with pytest.raises(UpdateFailed):
+    with pytest.raises(EliteAuthError):
         await client.async_get("/consumo-actual")
     assert mock_session.get.call_count == 2
     mock_session.post.assert_called_once()

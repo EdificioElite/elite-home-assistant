@@ -112,7 +112,33 @@ async def test_setup_fails_when_climate_refresh_fails(mock_hass: MagicMock) -> N
     ), pytest.raises(ConfigEntryNotReady):
         await async_setup_entry(mock_hass, entry)
 
-    mock_hass.config_entries.async_forward_entry_setups.assert_not_awaited()
+    mock_hass.config_entries.async_forward_entry_setups.assert_not_called()
+
+
+async def test_setup_propagates_auth_failure(mock_hass: MagicMock) -> None:
+    """An auth failure during first refresh reaches Home Assistant."""
+    from homeassistant.exceptions import ConfigEntryAuthFailed
+
+    from custom_components.edificio_elite import async_setup_entry
+
+    entry = make_entry()
+    climate = MagicMock()
+    climate.async_config_entry_first_refresh = AsyncMock(
+        side_effect=ConfigEntryAuthFailed("expired")
+    )
+
+    with patch(
+        "custom_components.edificio_elite.EliteApiClient"
+    ), patch(
+        "custom_components.edificio_elite.EliteClimateCoordinator",
+        return_value=climate,
+    ), patch(
+        "custom_components.edificio_elite.EliteInvoicesCoordinator",
+        return_value=MagicMock(),
+    ), pytest.raises(ConfigEntryAuthFailed):
+        await async_setup_entry(mock_hass, entry)
+
+    mock_hass.config_entries.async_forward_entry_setups.assert_not_called()
 
 
 async def test_unload_entry_unloads_platforms(mock_hass: MagicMock) -> None:

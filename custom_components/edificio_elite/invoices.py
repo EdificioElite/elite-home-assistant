@@ -7,9 +7,10 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import EliteApiClient
+from .api import EliteApiClient, EliteAuthError
 from .const import DOMAIN, INVOICE_SCAN_INTERVAL
 
 _LOGGER = logging.getLogger(__name__)
@@ -82,6 +83,8 @@ class EliteInvoicesCoordinator(DataUpdateCoordinator[dict]):
         """Fetch invoices, keeping previous data on soft errors."""
         try:
             invoices = await self.client.async_get("/facturas")
+        except EliteAuthError as err:
+            raise ConfigEntryAuthFailed(str(err)) from err
         except UpdateFailed:
             raise
         except Exception as err:

@@ -75,6 +75,18 @@ async def test_fetch_update_failed_propagates(mock_hass):
         await coord._fetch_consumo_actual()
 
 
+async def test_auth_error_raises_config_entry_auth_failed(mock_hass):
+    """A rejected token asks Home Assistant to reauthenticate."""
+    from homeassistant.exceptions import ConfigEntryAuthFailed
+
+    from custom_components.edificio_elite.api import EliteAuthError
+
+    coord = make_coordinator(mock_hass, side_effect=EliteAuthError("401"))
+    coord.data = {"power_w": 800}
+    with pytest.raises(ConfigEntryAuthFailed):
+        await coord._fetch_consumo_actual()
+
+
 async def test_update_data_calls_fetch(mock_hass):
     """_async_update_data delegates to _fetch_consumo_actual."""
     from unittest.mock import patch

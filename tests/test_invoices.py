@@ -147,6 +147,18 @@ async def test_build_invoice_data_uses_first_element():
     assert data["id_factura"] == "new"
 
 
+async def test_auth_error_raises_config_entry_auth_failed(mock_hass):
+    """A rejected token asks Home Assistant to reauthenticate."""
+    from homeassistant.exceptions import ConfigEntryAuthFailed
+
+    from custom_components.edificio_elite.api import EliteAuthError
+
+    coord = make_coordinator(mock_hass, side_effect=EliteAuthError("401"))
+    coord.data = {"importe_total": 50.0}
+    with pytest.raises(ConfigEntryAuthFailed):
+        await coord._async_update_data()
+
+
 async def test_refresh_update_failed_propagates(mock_hass):
     """UpdateFailed from the client is not swallowed."""
     coord = make_coordinator(mock_hass, side_effect=UpdateFailed("bad status"))
