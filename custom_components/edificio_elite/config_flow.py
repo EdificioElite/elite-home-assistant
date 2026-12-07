@@ -1,6 +1,7 @@
 """Config flow for Edificio Elite integration."""
 
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 import voluptuous as vol
 from aiohttp import ClientError
