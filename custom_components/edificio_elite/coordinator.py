@@ -5,9 +5,10 @@ from datetime import timedelta
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import EliteApiClient
+from .api import EliteApiClient, EliteAuthError
 from .const import DOMAIN, SCAN_INTERVAL
 
 _LOGGER = logging.getLogger(__name__)
@@ -40,6 +41,8 @@ class EliteClimateCoordinator(DataUpdateCoordinator[dict]):
         """Fetch current consumption, keeping previous data on soft errors."""
         try:
             data = await self.client.async_get("/consumo-actual")
+        except EliteAuthError as err:
+            raise ConfigEntryAuthFailed(str(err)) from err
         except UpdateFailed:
             raise
         except Exception as err:
