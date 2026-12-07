@@ -1,0 +1,37 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Edificio Elite",
+        "description": "Sign in with your edificioelite.com account.",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        },
+        "data_description": {
+          "email": "The email you use at edificioelite.com.",
+          "password": "Your Edificio Elite password."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reauthenticate Edificio Elite",
+        "description": "The password for {email} is no longer valid. Enter the current password.",
+        "data": {
+          "password": "Password"
+        },
+        "data_description": {
+          "password": "Your current Edificio Elite password."
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid email or password.",
+      "cannot_connect": "Could not connect to the Edificio Elite API."
+    },
+    "abort": {
+      "already_configured": "This account is already configured.",
+      "reauth_successful": "Reauthentication was successful.",
+      "reauth_entry_not_found": "The Edificio Elite entry no longer exists."
+    }
+  }
+}
