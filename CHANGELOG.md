@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/EdificioElite/elite-home-assistant/compare/v1.1.0...v1.2.0) (2026-12-07)
+
+
+### Features
+
+* reautenticación y textos en inglés y español ([#28](https://github.com/EdificioElite/elite-home-assistant/issues/28)) ([885866f](https://github.com/EdificioElite/elite-home-assistant/commit/885866f2961cbf65fdbebd904dd80dd01c530b31))
+
 ## [1.1.0](https://github.com/EdificioElite/elite-home-assistant/compare/v1.0.0...v1.1.0) (2026-11-16)
 
 
